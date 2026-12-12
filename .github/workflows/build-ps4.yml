@@ -10,18 +10,24 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Install build dependencies and .NET
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential clang lld llvm cmake ninja-build curl pkg-config python3 dotnet-sdk-8.0
+          sudo apt-get install -y build-essential clang lld llvm cmake ninja-build curl pkg-config python3
 
       - name: Setup OpenOrbis PS4 SDK
         run: bash tools/setup_ps4_sdk.sh
 
-      - name: Build PS4 eboot and PKG
-        run: |
-          bash tools/build_ps4.sh
-          if [ -f ps4/make_pkg.sh ]; then bash ps4/make_pkg.sh; fi
+      - name: Build PS4 eboot
+        run: bash tools/build_ps4.sh
+
+      - name: Package PS4 PKG
+        run: pwsh -File tools/build_ps4_pkg.ps1
 
       - name: Upload PS4 PKG
         uses: actions/upload-artifact@v4
