@@ -10,11 +10,6 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Setup .NET 8
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.0.x'
-
       - name: Cache OpenOrbis PS4 SDK
         id: cache-sdk
         uses: actions/cache@v4
@@ -34,25 +29,9 @@ jobs:
           OR2_PS4_TOOL_ROOT: ${{ github.workspace }}/ps4-sdk
         run: bash tools/build_ps4.sh
 
-      - name: Package PS4 PKG
-        env:
-          OR2_PS4_TOOL_ROOT: ${{ github.workspace }}/ps4-sdk
-          DOTNET_ROLL_FORWARD: Major
-        run: |
-          cd work/ps4/build/pkg
-          PKGTOOL=$(find "$OR2_PS4_TOOL_ROOT" -path "*/linux/PkgTool.Core" -o -name "PkgTool.Core.dll" | head -n 1)
-          chmod +x "$PKGTOOL" || true
-          if [[ "$PKGTOOL" == *.dll ]]; then
-            dotnet "$PKGTOOL" pkg_build pkg.gp4 .
-          else
-            "$PKGTOOL" pkg_build pkg.gp4 .
-          fi
-          mkdir -p "${{ github.workspace }}/work/deliver/ps4"
-          mv *.pkg "${{ github.workspace }}/work/deliver/ps4/OutRun2006-PS4.pkg"
-
-      - name: Upload PS4 PKG
+      - name: Upload PS4 Build Files
         uses: actions/upload-artifact@v4
         with:
-          name: outrun2-ps4-pkg
-          path: work/deliver/ps4/OutRun2006-PS4.pkg
+          name: outrun2-ps4-files
+          path: work/ps4/build/pkg/
 
