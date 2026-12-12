@@ -15,6 +15,13 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - name: Cache OpenOrbis PS4 SDK
+        id: cache-sdk
+        uses: actions/cache@v4
+        with:
+          path: ps4-sdk
+          key: ps4-sdk-v1
+
       - name: Setup OpenOrbis PS4 SDK
         env:
           PKG_CONFIG_LIBDIR: ${{ github.workspace }}/ps4-sdk/ports/lib/pkgconfig
@@ -30,13 +37,16 @@ jobs:
       - name: Package PS4 PKG
         env:
           OR2_PS4_TOOL_ROOT: ${{ github.workspace }}/ps4-sdk
-        run: pwsh -File tools/build_ps4_pkg.ps1
+          DOTNET_ROLL_FORWARD: Major
+        run: |
+          cd work/ps4/build/pkg
+          dotnet "$OR2_PS4_TOOL_ROOT/OpenOrbis/PS4Toolchain/bin/windows/PkgTool.Core.exe" pkg_build pkg.gp4 .
+          mkdir -p "${{ github.workspace }}/work/deliver/ps4"
+          mv *.pkg "${{ github.workspace }}/work/deliver/ps4/OutRun2006-PS4.pkg"
 
       - name: Upload PS4 PKG
         uses: actions/upload-artifact@v4
         with:
           name: outrun2-ps4-pkg
-          path: |
-            **/*.pkg
-            **/eboot.bin
+          path: work/deliver/ps4/OutRun2006-PS4.pkg
 
