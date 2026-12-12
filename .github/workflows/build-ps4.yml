@@ -15,18 +15,21 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      - name: Install build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential clang lld llvm cmake ninja-build curl pkg-config python3
-
       - name: Setup OpenOrbis PS4 SDK
-        run: bash tools/setup_ps4_sdk.sh
+        env:
+          PKG_CONFIG_LIBDIR: ${{ github.workspace }}/ps4-sdk/ports/lib/pkgconfig
+          ac_cv_func_oggpack_writealign: "yes"
+          OR2_PS4_TOOL_ROOT: ${{ github.workspace }}/ps4-sdk
+        run: bash tools/setup_ps4_sdk.sh --dependencies
 
       - name: Build PS4 eboot
+        env:
+          OR2_PS4_TOOL_ROOT: ${{ github.workspace }}/ps4-sdk
         run: bash tools/build_ps4.sh
 
       - name: Package PS4 PKG
+        env:
+          OR2_PS4_TOOL_ROOT: ${{ github.workspace }}/ps4-sdk
         run: pwsh -File tools/build_ps4_pkg.ps1
 
       - name: Upload PS4 PKG
